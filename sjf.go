@@ -48,6 +48,12 @@ type GanttBlock struct {
 	End   int
 }
 
+// tick is one time-unit event for SRTF simulation.
+type tick struct {
+	PID string
+	T   int
+}
+
 // deepCopy returns an independent copy of a process slice.
 func deepCopy(src []Process) []Process {
 	dst := make([]Process, len(src))
@@ -154,10 +160,6 @@ func sjfPreemptive(original []Process) ([]Process, []GanttBlock) {
 	completedCount := 0
 
 	// ganttRaw stores (pid, time) pairs for each tick.
-	type tick struct {
-		PID string
-		T   int
-	}
 	var ganttRaw []tick
 
 	for completedCount < n {
@@ -200,10 +202,7 @@ func sjfPreemptive(original []Process) ([]Process, []GanttBlock) {
 }
 
 // compressGantt merges consecutive identical PIDs into one block.
-func compressGantt(raw []struct {
-	PID string
-	T   int
-}) []GanttBlock {
+func compressGantt(raw []tick) []GanttBlock {
 	if len(raw) == 0 {
 		return nil
 	}
